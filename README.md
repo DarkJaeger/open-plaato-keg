@@ -627,7 +627,7 @@ Send commands to a connected keg:
 
 * **Method:** `GET`
 * **Description:** Exposes metrics in Prometheus format
-* **Response**: `plaato_keg_weight` and `plaato_keg_temperature` are exposed alongside with Elixir metrics.
+* **Response**: `plaato_keg` (with a `type` label) and the airlock gauges `plaato_airlock_temperature` and `plaato_airlock_bubbles_per_min` (with an `id` label) are exposed alongside with Elixir metrics. Airlock gauges are only exposed while the last received update is at most 15 minutes old; stale series are removed from the scrape. The freshness clock is kept in memory, so after a restart the airlock gauges reappear with the next update.
 
 ```
 plaato_keg{id="00000000000000000000000000000001",type="keg_temperature"} 23.0
@@ -646,6 +646,8 @@ plaato_keg{id="00000000000000000000000000000001",type="percent_of_beer_left"} 0.
 plaato_keg{id="00000000000000000000000000000001",type="wifi_signal_strength"} 88.0
 plaato_keg{id="00000000000000000000000000000001",type="unit"} 1.0
 plaato_keg{id="00000000000000000000000000000001",type="is_pouring"} 0.0
+plaato_airlock_temperature{id="00000000000000000000000000000002"} 20.5
+plaato_airlock_bubbles_per_min{id="00000000000000000000000000000002"} 12.3
 ```
 
 ### `/api/alive`
