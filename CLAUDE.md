@@ -68,6 +68,7 @@ Raw TCP bytes from Plaato Keg hardware go through a three-stage decoding pipelin
   - REST API for kegs: `/api/kegs`, `/api/kegs/devices`, `/api/kegs/connected`, `/api/kegs/:id`, and command endpoints `/api/kegs/:id/*` (tare, calibrate, beer-style, og, fg, abv, unit, keg-mode, sensitivity, etc.).
   - REST API for airlocks: `/api/airlocks`, `/api/airlocks/:id`, `/api/airlocks/:id/data` (POST temperature/bubbles_per_min), `/api/airlocks/:id/label`, `/api/airlocks/:id/grainfather`.
   - `/api/metrics` (Prometheus), `/api/alive`, `/ws` (WebSocket upgrade), static files.
+    Keg gauges (`plaato_keg`) are published from decoded packets; airlock gauges (`plaato_airlock_temperature`, `plaato_airlock_bubbles_per_min`) are collected from `AirlockData` on each scrape, but only while `DataLog` shows an update within the last 15 minutes. Stale series are removed from the registry.
 - **WebSocketHandler** — Broadcasts updates to browser clients via `WebSocketConnectionRegistry`. Keg updates send raw keg JSON; airlock updates send `%{type: "airlock", data: ...}`.
 
 ### Airlock & Grainfather Integration

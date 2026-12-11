@@ -5,7 +5,9 @@ defmodule OpenPlaatoKeg.Models.DataLog do
   Entries are keyed by {device_type, device_id, unix_timestamp_seconds} so they
   can be range-queried by device. A per-device ETS throttle prevents logging
   more than once per minute for kegs (which send continuous data); airlocks
-  naturally transmit every ~290 seconds so no throttle is applied.
+  naturally transmit every ~290 seconds so no throttle is applied. The same
+  table records the last log time per device, which the metrics endpoint uses
+  to hide stale airlock values.
   """
 
   @table :data_log
@@ -33,6 +35,21 @@ defmodule OpenPlaatoKeg.Models.DataLog do
   end
 
   def log(_device_type, _device_id, _data), do: :ok
+
+  @doc """
+  Returns the Unix timestamp of the most recent log entry for a device, or `nil`
+  when the device has not logged since the application started.
+  """
+  def last_logged_at(device_type, device_id) do
+    if :ets.whereis(@throttle_table) == :undefined do
+      nil
+    else
+      case :ets.lookup(@throttle_table, {device_type, device_id}) do
+        [{_, timestamp}] -> timestamp
+        [] -> nil
+      end
+    end
+  end
 
   @doc """
   Return all log entries for `device_type`/`device_id` between two Unix
